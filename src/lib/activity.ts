@@ -18,7 +18,7 @@ export function recentActivity(data: AppData, limit: number): Activity[] {
     ...data.workouts.map((w) => ({
       ...base(w),
       title: "Workout",
-      detail: [...new Set(w.exercises.map((e) => exerciseName(e.type)))].join(", "),
+      detail: [...new Set(w.exercises.map((e) => exerciseName(e)))].join(", "),
       href: "/fitness",
     })),
     ...data.meals.map((m) => ({

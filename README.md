@@ -31,6 +31,7 @@ Open the link in Safari, tap Share, then Add to Home Screen, and use it from the
 
 ### How progress is measured
 
+- **Workouts:** any exercise can be logged by name, with whatever weight, reps, sets or time applies. Those get their own records and chart, and never move the pull-up goal.
 - **Pull-up:** four strength steps and the pull-up itself, a fifth each, by best single effort. Without a real unassisted rep it stops at 80%. With one it is 100%.
 - **80/20:** healthy meals divided by healthy plus eating out, over the last 30 days, against 80%. It builds up over the first 20 meals. Treats are shown but never counted in the ratio.
 - **Savings:** starting balance plus deposits minus withdrawals, against the target. Amounts are kept in whole cents.

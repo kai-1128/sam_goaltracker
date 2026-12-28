@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { achievements } from "@/lib/achievements";
 import { addMonths, endOfMonth, isDayKey, startOfWeek } from "@/lib/dates";
-import { bestPullUps, firstPullUp, fitnessProgress, ladder, personalRecords } from "@/lib/fitness";
+import { bestPullUps, describeExercise, firstPullUp, fitnessProgress, fromName, ladder, lastEfforts, personalRecords, trends } from "@/lib/fitness";
 import { money, parseMoney, percent } from "@/lib/format";
 import { balance, isBalanced, nutritionProgress, sharePercents } from "@/lib/nutrition";
 import { overview } from "@/lib/progress";
@@ -13,7 +13,7 @@ const TODAY = "2027-03-10"; // a Wednesday
 let n = 0;
 const base = (date: string) => ({ id: `t${++n}`, date, createdAt: `${date}T10:00:00Z`, updatedAt: `${date}T10:00:00Z` });
 const ex = (type: Exercise["type"], over: Partial<Exercise> = {}): Exercise => ({
-  id: `e${++n}`, type, sets: 3, reps: type === "hang" ? null : 5, weightKg: null, seconds: null, ...over,
+  id: `e${++n}`, type, name: null, sets: 3, reps: type === "hang" ? null : 5, weightKg: null, seconds: null, ...over,
 });
 const workout = (date: string, ...exercises: Exercise[]): Workout => ({ ...base(date), exercises, notes: "" });
 const meal = (date: string, category: MealCategory): Meal => ({ ...base(date), name: "x", category, notes: "" });
@@ -76,6 +76,37 @@ describe("fitness", () => {
       workout("2027-02-06", ex("assisted", { reps: 12 })),
     ], "kg");
     expect(r[0]).toMatchObject({ value: "20 kg", date: "2027-02-05" });
+  });
+});
+
+describe("her own exercises", () => {
+  const own = (name: string, over: Partial<Exercise> = {}) => ex("other", { name, reps: null, ...over });
+
+  it("recognises the built-in ones and keeps everything else as typed", () => {
+    expect(fromName(" dead  Hang ")).toEqual({ type: "hang", name: null });
+    expect(fromName("pull ups")).toEqual({ type: "pullup", name: null });
+    expect(fromName("Bulgarian split squats")).toEqual({ type: "other", name: "Bulgarian split squats" });
+    expect(fromName("Chin-ups")!.type).toBe("other");
+    expect(fromName("  ")).toBeNull();
+  });
+  it("describes whatever was filled in", () => {
+    expect(describeExercise(own("Squat", { reps: 8, weightKg: 60 }), "kg")).toBe("3 × 8, 60 kg");
+    expect(describeExercise(own("Run", { sets: 1, seconds: 1800 }), "kg")).toBe("30:00");
+    expect(describeExercise(own("Yoga", { sets: 1 }), "kg")).toBe("");
+  });
+  it("keeps records and trends by weight, reps or time, ignoring capitals", () => {
+    const w = [
+      workout("2027-02-01", own("Hip thrust", { reps: 10, weightKg: 60 }), own("Run", { sets: 1, seconds: 900 }), own("Yoga", { sets: 1 })),
+      workout("2027-02-08", own("hip Thrust", { reps: 8, weightKg: 60 }), own("hip thrust", { reps: 3, weightKg: 80 }), own("Push-ups", { reps: 12 })),
+    ];
+    expect(personalRecords(w, "kg").map((r) => [r.key, r.value]).sort()).toEqual([
+      ["other:hip thrust", "80 kg"], ["other:push-ups", "12 reps"], ["other:run", "15:00"],
+    ]);
+    expect(trends(w).find((t) => t.key === "other:hip thrust")!.points.map((p) => p.value)).toEqual([60, 80]);
+    expect(lastEfforts(w, { type: "other", name: "Hip Thrust" })).toHaveLength(2);
+  });
+  it("never moves the pull-up goal", () => {
+    expect(fitnessProgress([workout("2027-02-01", own("Deadlift", { reps: 5, weightKg: 200 }))])).toBe(0);
   });
 });
 
@@ -159,6 +190,11 @@ describe("reading stored data", () => {
   it("round-trips real data", () => {
     const d = { ...emptyData(), workouts: [workout(TODAY, ex("hang", { seconds: 20 }))], meals: meals(TODAY, 1, 1), transactions: [tx(TODAY, 5)] };
     expect(sanitise(JSON.parse(JSON.stringify(d)))).toEqual(d);
+  });
+  it("reads workouts saved before exercises had names", () => {
+    const { name: _, ...old } = ex("negative");
+    const d = sanitise({ ...emptyData(), workouts: [{ ...workout(TODAY), exercises: [old] }, workout(TODAY, ex("other", { name: "Squat", reps: null }), ex("other"))] });
+    expect(d!.workouts.map((w) => w.exercises.map((e) => e.name))).toEqual([[null], ["Squat"]]);
   });
   it("drops broken records and refuses foreign files", () => {
     expect(sanitise({ hello: 1 })).toBeNull();

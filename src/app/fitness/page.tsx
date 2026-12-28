@@ -11,7 +11,6 @@ import { useToday } from "@/components/use-today";
 import { mediumDate, relativeDate, shortDate } from "@/lib/dates";
 import {
   EXERCISES,
-  TREND_LABEL,
   bestPullUps,
   describeExercise,
   exerciseName,
@@ -19,11 +18,11 @@ import {
   fitnessProgress,
   ladder,
   personalRecords,
-  trend,
+  trends,
 } from "@/lib/fitness";
 import { duration, percent, plural, weight } from "@/lib/format";
 import { useData } from "@/lib/store";
-import type { ExerciseType, Workout } from "@/lib/types";
+import type { Workout } from "@/lib/types";
 
 export default function Fitness() {
   const { workouts, settings } = useData();
@@ -104,7 +103,7 @@ export default function Fitness() {
                   date={relativeDate(w.date, today)}
                   title={w.exercises.map((e) => (
                     <span key={e.id} className="flex flex-wrap justify-between gap-x-4">
-                      <span>{exerciseName(e.type)}</span>
+                      <span className="min-w-0 break-words">{exerciseName(e)}</span>
                       <span className="figure text-sm text-sand">{describeExercise(e, settings.unit)}</span>
                     </span>
                   ))}
@@ -114,18 +113,18 @@ export default function Fitness() {
               )}
             />
           ) : (
-            <Empty title="The bar is waiting.">A ten-second hang counts as a first workout.</Empty>
+            <Empty title="The bar is waiting.">Anything counts as a first workout, even a ten-second hang.</Empty>
           )}
         </section>
 
         <section className="mt-20 md:col-span-4 md:col-start-9 md:mt-0">
           <SectionTitle>Personal records</SectionTitle>
           <dl>
-            {EXERCISES.map(({ type, plural: name }) => {
-              const record = records.find((r) => r.type === type);
+            {[...EXERCISES.map((e) => ({ key: e.type as string, name: e.plural })), ...records.filter((r) => r.key.startsWith("other:"))].map(({ key, name }) => {
+              const record = records.find((r) => r.key === key);
               return (
-                <div key={type} className="flex items-baseline justify-between gap-4 border-b border-line py-3.5">
-                  <dt>
+                <div key={key} className="flex items-baseline justify-between gap-4 border-b border-line py-3.5">
+                  <dt className="min-w-0 break-words">
                     {name}
                     {record && <span className="block text-[0.8125rem] text-sand">{record.detail}, {shortDate(record.date)}</span>}
                   </dt>
@@ -143,29 +142,29 @@ export default function Fitness() {
 }
 
 function Trends({ workouts, unit }: { workouts: Workout[]; unit: "kg" | "lb" }) {
-  const options = EXERCISES.map((e) => ({ ...e, points: trend(workouts, e.type) })).filter((e) => e.points.length);
-  const [chosen, setChosen] = useState<ExerciseType | null>(null);
+  const options = trends(workouts);
+  const [chosen, setChosen] = useState<string | null>(null);
   if (!options.length) return null;
-  const current = options.find((o) => o.type === chosen) ?? options.reduce((a, b) => (b.points.length > a.points.length ? b : a));
+  const current = options.find((o) => o.key === chosen) ?? options.reduce((a, b) => (b.points.length > a.points.length ? b : a));
   const format = (v: number) =>
-    current.type === "hang" ? duration(v) : current.type === "pulldown" ? weight(v, unit) : plural(v, "rep");
+    current.measure === "seconds" ? duration(v) : current.measure === "weightKg" ? weight(v, unit) : plural(v, "rep");
 
   return (
     <section className="mt-20 md:mt-28">
-      <SectionTitle aside={<span className="pb-1 text-[0.8125rem] text-sand">{TREND_LABEL[current.type]}</span>}>Getting stronger</SectionTitle>
+      <SectionTitle aside={<span className="pb-1 text-[0.8125rem] text-sand">{current.label}</span>}>Getting stronger</SectionTitle>
       <div className="mt-4 mb-5 -ml-1 flex flex-wrap gap-x-6">
         {options.map((o) => (
           <button
-            key={o.type}
-            aria-pressed={o.type === current.type}
-            onClick={() => setChosen(o.type)}
+            key={o.key}
+            aria-pressed={o.key === current.key}
+            onClick={() => setChosen(o.key)}
             className="min-h-11 border-b border-transparent px-1 text-sm text-sand transition-colors hover:text-ivory aria-pressed:border-champagne aria-pressed:text-ivory"
           >
-            {o.plural}
+            {o.name}
           </button>
         ))}
       </div>
-      <TrendChart key={current.type} points={current.points} label={`${current.plural}, ${TREND_LABEL[current.type].toLowerCase()}`} format={format} />
+      <TrendChart key={current.key} points={current.points} label={`${current.name}, ${current.label.toLowerCase()}`} format={format} />
       {current.points.length === 1 && <p className="mt-2 text-[0.8125rem] text-sand">One point so far. The line starts with the next one.</p>}
     </section>
   );

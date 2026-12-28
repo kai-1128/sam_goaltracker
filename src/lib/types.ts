@@ -8,17 +8,19 @@ interface Entry {
   updatedAt: string;
 }
 
-export type ExerciseType = "assisted" | "negative" | "hang" | "pulldown" | "pullup";
+export type ExerciseType = "assisted" | "negative" | "hang" | "pulldown" | "pullup" | "other";
 
 export interface Exercise {
   id: string;
   type: ExerciseType;
+  /** What Sam called it. Only set when the type is "other". */
+  name: string | null;
   sets: number;
-  /** Repetitions per set. Null for dead hangs. */
+  /** Repetitions per set. Null for dead hangs, optional for her own exercises. */
   reps: number | null;
-  /** Kilograms: help given for assisted pull-ups, load for pulldowns. */
+  /** Kilograms: help given for assisted pull-ups, load for everything else. */
   weightKg: number | null;
-  /** Seconds: time held for hangs, time lowering for negatives. */
+  /** Seconds: time held for hangs, time lowering for negatives, duration otherwise. */
   seconds: number | null;
 }
 

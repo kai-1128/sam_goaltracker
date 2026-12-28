@@ -41,13 +41,14 @@ function list<T extends { id: string }>(value: unknown, read: (r: Raw) => T | nu
 }
 
 function exercise(r: Raw): Exercise | null {
-  const types: ExerciseType[] = ["assisted", "negative", "hang", "pulldown", "pullup"];
+  const types: ExerciseType[] = ["assisted", "negative", "hang", "pulldown", "pullup", "other"];
+  const name = r.type === "other" ? text(r.name, 80).trim() : null;
   const sets = whole(r.sets, 1, 99);
   if (typeof r.id !== "string" || !oneOf(r.type, types) || sets === null) return null;
   const reps = whole(r.reps, 1, 999);
-  const seconds = whole(r.seconds, 1, 3600);
-  if (r.type === "hang" ? seconds === null : reps === null) return null;
-  return { id: r.id, type: r.type, sets, reps, seconds, weightKg: amount(r.weightKg, 0, 1000) };
+  const seconds = whole(r.seconds, 1, 86_400);
+  if (r.type === "other" ? !name : r.type === "hang" ? seconds === null : reps === null) return null;
+  return { id: r.id, type: r.type, name, sets, reps, seconds, weightKg: amount(r.weightKg, 0, 1000) };
 }
 
 function workout(r: Raw): Workout | null {

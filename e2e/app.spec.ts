@@ -130,7 +130,7 @@ test("fitness: a session with several exercises, then the first pull-up", async 
   await sheet(page).getByRole("button", { name: "Dead hangs", exact: true }).click();
   await page.getByLabel("Seconds held", { exact: true }).fill("24");
   await sheet(page).getByRole("button", { name: "Lat pulldowns", exact: true }).click();
-  await page.getByRole("textbox", { name: "Weight in kg" }).fill("22.5");
+  await page.getByRole("textbox", { name: "Weight in kg (optional)", exact: true }).fill("22.5");
   await sheet(page).getByRole("button", { name: "Assisted pull-ups", exact: true }).click();
   await page.getByRole("textbox", { name: "Assistance in kg" }).fill("30");
   await page.getByLabel("Notes").fill("Grip gave out first");
@@ -171,6 +171,45 @@ test("fitness: a session with several exercises, then the first pull-up", async 
   await page.getByRole("button", { name: "Delete" }).click();
   await closed(page);
   await expect(page.getByText("One. Proper, unassisted.")).toBeVisible();
+});
+
+test("fitness: any exercise, with any mix of weight, reps and time", async ({ page }) => {
+  await page.goto("/fitness");
+  await page.getByRole("button", { name: "Log a workout" }).click();
+  const any = page.getByLabel("Any exercise");
+  await any.fill("Hip thrust");
+  await any.press("Enter");
+  const thrust = sheet(page).getByRole("region", { name: "Hip thrust" });
+  await thrust.getByLabel("Reps per set", { exact: true }).fill("10");
+  await thrust.getByLabel("Weight in kg", { exact: true }).fill("60");
+  await thrust.getByRole("button", { name: "Add sets with a different" }).click();
+  await thrust.nth(1).getByLabel("Reps per set", { exact: true }).fill("6");
+  await thrust.nth(1).getByLabel("Weight in kg", { exact: true }).fill("72.5");
+  await any.fill("Treadmill");
+  await sheet(page).getByRole("button", { name: "Add", exact: true }).click();
+  const run = sheet(page).getByRole("region", { name: "Treadmill" });
+  await run.getByLabel("Sets", { exact: true }).fill("");
+  await run.getByLabel("Minutes").fill("20");
+  // Typed but never added: its card opens before anything is saved.
+  await any.fill("Stretching");
+  await page.getByRole("button", { name: "Save workout" }).click();
+  await expect(page.locator("p[role=alert]")).toContainText("Stretching is added");
+  await page.getByRole("button", { name: "Save workout" }).click();
+  await closed(page);
+  await expect(page.getByText("3 × 10, 60 kg")).toBeVisible();
+  await expect(page.getByText("1 × 6, 72.5 kg")).toBeVisible();
+  await expect(page.getByText("heaviest, for 6 reps")).toBeVisible();
+  await expect(page.getByText("20:00").first()).toBeVisible();
+  await expect(page.getByText("One. Proper, unassisted.")).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Log a workout" }).click();
+  await sheet(page).getByRole("button", { name: "Hip thrust", exact: true }).click();
+  await expect(thrust).toHaveCount(2);
+  await expect(thrust.nth(1).getByLabel("Weight in kg", { exact: true })).toHaveValue("72.5");
+  await any.fill("pull up");
+  await any.press("Enter");
+  await expect(sheet(page).getByText("No band, no jump, no help.")).toBeVisible();
 });
 
 test("nutrition: quick logging, ratio, views, edit and delete", async ({ page }) => {
