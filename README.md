@@ -1,6 +1,6 @@
 # sam's goal tracker
 
-a little corner of the internet
+merry christmas sam
 
 A private goal journal: the first pull-up, the 80/20 lifestyle, $22,666 saved, a daily check-in and midnight thoughts. Next.js (App Router), TypeScript, Tailwind CSS. It has no server and no accounts. Every entry stays on the device it was written on.
 

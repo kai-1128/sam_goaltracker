@@ -69,7 +69,7 @@ function Cover({ onCheckIn }: { onCheckIn: () => void }) {
           <span className="block md:inline">sam&apos;s </span>
           <span className="block whitespace-nowrap md:inline">goal tracker</span>
         </h1>
-        <p className="mt-4 text-sm text-sand md:mt-6 md:text-base">a little corner of the internet</p>
+        <p className="mt-4 text-sm text-sand md:mt-6 md:text-base">merry christmas sam</p>
 
         <div className="mt-24 md:mt-44 md:grid md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
