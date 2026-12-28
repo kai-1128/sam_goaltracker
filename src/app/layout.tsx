@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "sam's goal tracker", template: "%s · sam's goal tracker" },
-  description: "merry christmas sam",
+  description: "a little corner of the internet",
   applicationName: "sam's goal tracker",
   appleWebApp: { capable: true, title: "sam's", statusBarStyle: "black-translucent", startupImage: startupImages },
   formatDetection: { telephone: false },
