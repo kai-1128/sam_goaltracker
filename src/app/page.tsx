@@ -40,7 +40,7 @@ export default function Home() {
       <Missions onOpen={setOpen} />
       <BiggerPicture />
       <footer className="page mt-28 flex justify-end md:mt-40">
-        <p className="font-hand -rotate-2 text-[0.9375rem] text-taupe">merry christmas sam -kai</p>
+        <p className="font-hand -rotate-2 pr-1 text-[0.9375rem] text-taupe">merry christmas sam -kai</p>
       </footer>
 
       <CheckInSheet open={open === "checkin"} onClose={close} checkIn={checkIn} />
@@ -65,7 +65,7 @@ function Cover({ onCheckIn }: { onCheckIn: () => void }) {
         className="absolute -top-10 -right-28 h-[36rem] w-[29rem] bg-[url(/light.webp)] bg-cover opacity-70 [mask-image:radial-gradient(closest-side,#000_62%,transparent)] md:-top-32 md:right-0 md:h-[50rem] md:w-[40rem] md:opacity-80"
       />
       <div className="page relative">
-        <h1 className="display pt-2 text-[clamp(3.6rem,17.4vw,5.6rem)] md:pt-10 md:text-[min(11.2vw,10.4rem)]">
+        <h1 className="display pt-2 text-[clamp(2.75rem,17.4vw,5.6rem)] md:pt-10 md:text-[min(11.2vw,10.4rem)]">
           <span className="block md:inline">sam&apos;s </span>
           <span className="block whitespace-nowrap md:inline">goal tracker</span>
         </h1>

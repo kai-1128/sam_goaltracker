@@ -42,7 +42,7 @@ await draw("public/icons/icon-192.png", 192, 192, icon(192));
 await draw("public/icons/icon-512.png", 512, 512, icon(512));
 await draw("public/icons/maskable-512.png", 512, 512, icon(512, 0.8));
 await draw("src/app/apple-icon.png", 180, 180, icon(180));
-await draw("src/app/icon.png", 48, 48, icon(48, 1.25));
+await draw("src/app/icon.png", 48, 48, icon(48));
 for (const [w, h, ratio] of screens) {
   await draw(`public/startup/${w * ratio}x${h * ratio}.png`, w, h, `<p style="font-size:20px;letter-spacing:-.012em">sam's goal tracker</p>`, ratio);
 }
