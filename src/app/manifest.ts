@@ -5,7 +5,6 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "sam's goal tracker",
     short_name: "sam's",
-    description: "a little corner of the internet",
     start_url: "/",
     scope: "/",
     display: "standalone",
