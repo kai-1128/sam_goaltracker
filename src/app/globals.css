@@ -1,0 +1,332 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-night: #090909;
+  --color-soot: #141414;
+  --color-stone: #1b1a19;
+  --color-espresso: #241f1b;
+  --color-ivory: #eae5dc;
+  --color-sand: #a49a8d;
+  --color-taupe: #80766c;
+  --color-champagne: #a58d6d;
+  --color-line: #302c28;
+  --color-black: #000;
+
+  --font-serif: var(--font-bodoni), "Bodoni 72", Didot, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  --font-hand: var(--font-signature), cursive;
+
+  --ease-quiet: cubic-bezier(0.22, 0.8, 0.24, 1);
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 52rem;
+  --breakpoint-lg: 64rem;
+}
+
+/* Progress is shown as light: the lit share of a figure, animated. */
+@property --lit {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+@layer base {
+  html {
+    background: var(--color-night);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: var(--color-line) var(--color-night);
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    min-height: 100dvh;
+    background: var(--color-night);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+  button {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-champagne);
+    outline-offset: 4px;
+  }
+  ::selection {
+    background: var(--color-champagne);
+    color: var(--color-night);
+  }
+}
+
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+}
+
+@utility serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+}
+
+@utility label {
+  font-size: 0.6875rem;
+  font-weight: 450;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-sand);
+}
+
+@utility figure {
+  font-family: var(--font-mono);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+@utility page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 84rem;
+  padding-inline: max(1.375rem, env(safe-area-inset-left)) max(1.375rem, env(safe-area-inset-right));
+  @media (width >= 52rem) {
+    padding-inline: 3.5rem;
+  }
+}
+
+/* A quiet text action with a rule that brightens under the pointer. */
+@utility quiet {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--color-ivory);
+  font-size: 0.875rem;
+  transition: opacity 0.2s;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0.55rem;
+    height: 1px;
+    background: var(--color-champagne);
+    transform-origin: right;
+    transition: transform 0.45s var(--ease-quiet);
+  }
+  @media (hover: hover) {
+    &:hover::after {
+      transform: scaleX(0.35);
+      transform-origin: left;
+    }
+  }
+  &:active {
+    opacity: 0.6;
+  }
+}
+
+@utility solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding-inline: 1.75rem;
+  background: var(--color-ivory);
+  color: var(--color-night);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    background 0.25s,
+    transform 0.25s var(--ease-quiet);
+  @media (hover: hover) {
+    &:hover {
+      background: #fff9ee;
+    }
+  }
+  &:active {
+    transform: scale(0.985);
+  }
+}
+
+/* 16px or larger everywhere, so iOS never zooms into a field. */
+@utility field {
+  width: 100%;
+  min-height: 3rem;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.5rem 0;
+  font-size: 1.0625rem;
+  color: var(--color-ivory);
+  appearance: none;
+  outline: none;
+  transition: border-color 0.25s;
+  &::placeholder {
+    color: var(--color-taupe);
+  }
+  &:focus {
+    border-color: var(--color-champagne);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--color-ivory);
+  }
+}
+
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.lit-text {
+  --lit: 0%;
+  color: var(--color-ivory);
+  background: linear-gradient(90deg, var(--color-ivory) var(--lit), #5b534b calc(var(--lit) + 0.4%));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: --lit 1.6s var(--ease-quiet);
+}
+
+/* Motion */
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes panel-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes panel-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes open-slit {
+  0% {
+    clip-path: inset(50% 50% 50% 50%);
+  }
+  38% {
+    clip-path: inset(49.9% 0 49.9% 0);
+  }
+  100% {
+    clip-path: inset(0);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.arrive {
+  animation: arrive 0.7s var(--ease-quiet) backwards;
+}
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  max-height: min(92dvh, 100dvh - env(safe-area-inset-top) - 1rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-soot);
+  color: var(--color-ivory);
+  border-top: 1px solid var(--color-line);
+  animation: sheet-in 0.5s var(--ease-quiet);
+}
+.sheet[data-closing] {
+  animation: sheet-out 0.26s ease-in forwards;
+}
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.72);
+  animation: fade 0.4s;
+}
+.sheet[data-closing]::backdrop {
+  animation: fade-out 0.26s forwards;
+}
+@media (width >= 52rem) {
+  .sheet {
+    inset: 0 0 0 auto;
+    width: 32rem;
+    height: 100dvh;
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid var(--color-line);
+    animation-name: panel-in;
+  }
+  .sheet[data-closing] {
+    animation-name: panel-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
